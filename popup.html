@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Piazza to PDF Exporter</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>Piazza to PDF</h1>
+        <p class="subtitle">Export all questions to PDF</p>
+      </div>
+
+      <div class="content">
+        <div id="status" class="status">
+          <p>Ready to export Piazza questions</p>
+        </div>
+
+        <div id="progress-container" class="progress-container hidden">
+          <div class="progress-bar">
+            <div id="progress-fill" class="progress-fill"></div>
+          </div>
+          <p id="progress-text" class="progress-text">0%</p>
+        </div>
+
+        <div class="filter-option">
+          <label class="checkbox-label">
+            <input type="checkbox" id="instructor-only" />
+            <span>Only posts with instructor answers</span>
+          </label>
+        </div>
+
+        <button id="export-btn" class="export-btn">
+          <span class="btn-icon">📄</span>
+          Export to PDF
+        </button>
+
+        <div id="error" class="error hidden"></div>
+      </div>
+
+      <div class="footer">
+        <p class="info-text">
+          Make sure you're logged into Piazza and on a class page
+        </p>
+      </div>
+    </div>
+
+    <script src="jspdf.umd.min.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

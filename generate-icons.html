@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Generate Extension Icons</title>
+    <style>
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          sans-serif;
+        max-width: 800px;
+        margin: 50px auto;
+        padding: 20px;
+        background: #f5f5f5;
+      }
+      .container {
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      }
+      h1 {
+        color: #333;
+        margin-bottom: 10px;
+      }
+      p {
+        color: #666;
+        margin-bottom: 20px;
+      }
+      button {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        font-size: 16px;
+        border-radius: 5px;
+        cursor: pointer;
+        margin-right: 10px;
+        margin-bottom: 10px;
+      }
+      button:hover {
+        opacity: 0.9;
+      }
+      .preview {
+        margin-top: 30px;
+        padding: 20px;
+        background: #f9f9f9;
+        border-radius: 5px;
+      }
+      canvas {
+        border: 1px solid #ddd;
+        margin: 10px;
+        background: white;
+      }
+      .success {
+        color: #059669;
+        font-weight: bold;
+        margin-top: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Generate Extension Icons</h1>
+      <p>
+        Click the buttons below to generate and download icons for the Piazza to
+        PDF extension.
+      </p>
+
+      <button onclick="generateIcon(16)">Generate 16x16</button>
+      <button onclick="generateIcon(48)">Generate 48x48</button>
+      <button onclick="generateIcon(128)">Generate 128x128</button>
+      <button onclick="generateAllIcons()">Generate All Icons</button>
+
+      <div class="preview">
+        <h3>Preview</h3>
+        <div id="preview"></div>
+      </div>
+
+      <div id="message"></div>
+    </div>
+
+    <script>
+      function drawIcon(canvas, size) {
+        const ctx = canvas.getContext("2d");
+        canvas.width = size;
+        canvas.height = size;
+
+        // Background gradient
+        const gradient = ctx.createLinearGradient(0, 0, size, size);
+        gradient.addColorStop(0, "#667eea");
+        gradient.addColorStop(1, "#764ba2");
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, size, size);
+
+        // Draw document icon
+        ctx.fillStyle = "white";
+        const margin = size * 0.2;
+        const docWidth = size * 0.6;
+        const docHeight = size * 0.7;
+        const cornerSize = size * 0.1;
+
+        ctx.beginPath();
+        ctx.moveTo(margin, margin);
+        ctx.lineTo(margin + docWidth - cornerSize, margin);
+        ctx.lineTo(margin + docWidth, margin + cornerSize);
+        ctx.lineTo(margin + docWidth, margin + docHeight);
+        ctx.lineTo(margin, margin + docHeight);
+        ctx.closePath();
+        ctx.fill();
+
+        // Draw folded corner
+        ctx.fillStyle = "rgba(255,255,255,0.7)";
+        ctx.beginPath();
+        ctx.moveTo(margin + docWidth - cornerSize, margin);
+        ctx.lineTo(margin + docWidth, margin + cornerSize);
+        ctx.lineTo(margin + docWidth - cornerSize, margin + cornerSize);
+        ctx.closePath();
+        ctx.fill();
+
+        // Draw lines on document
+        ctx.strokeStyle = "#667eea";
+        ctx.lineWidth = size * 0.02;
+        const lineMargin = margin + size * 0.08;
+        const lineWidth = docWidth - size * 0.16;
+        const lineY1 = margin + size * 0.25;
+        const lineY2 = margin + size * 0.35;
+        const lineY3 = margin + size * 0.45;
+
+        if (size >= 48) {
+          ctx.beginPath();
+          ctx.moveTo(lineMargin, lineY1);
+          ctx.lineTo(lineMargin + lineWidth, lineY1);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(lineMargin, lineY2);
+          ctx.lineTo(lineMargin + lineWidth * 0.7, lineY2);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(lineMargin, lineY3);
+          ctx.lineTo(lineMargin + lineWidth * 0.8, lineY3);
+          ctx.stroke();
+        }
+
+        // Draw 'P' for Piazza (only on larger icons)
+        if (size >= 48) {
+          ctx.fillStyle = "#667eea";
+          ctx.font = `bold ${size * 0.3}px Arial`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("P", margin + docWidth / 2, margin + docHeight * 0.75);
+        }
+      }
+
+      function generateIcon(size) {
+        const canvas = document.createElement("canvas");
+        drawIcon(canvas, size);
+
+        // Show preview
+        const preview = document.getElementById("preview");
+        preview.innerHTML = "";
+        preview.appendChild(canvas);
+
+        // Download
+        canvas.toBlob((blob) => {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `icon${size}.png`;
+          a.click();
+          URL.revokeObjectURL(url);
+
+          document.getElementById(
+            "message"
+          ).innerHTML = `<div class="success">✓ icon${size}.png downloaded! Move it to the piazzaToPDF folder.</div>`;
+        });
+      }
+
+      function generateAllIcons() {
+        const sizes = [16, 48, 128];
+        const preview = document.getElementById("preview");
+        preview.innerHTML = "";
+
+        sizes.forEach((size, index) => {
+          setTimeout(() => {
+            const canvas = document.createElement("canvas");
+            drawIcon(canvas, size);
+            preview.appendChild(canvas);
+
+            canvas.toBlob((blob) => {
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement("a");
+              a.href = url;
+              a.download = `icon${size}.png`;
+              a.click();
+              URL.revokeObjectURL(url);
+
+              if (index === sizes.length - 1) {
+                document.getElementById(
+                  "message"
+                ).innerHTML = `<div class="success">✓ All icons downloaded! Move them to the piazzaToPDF folder.</div>`;
+              }
+            });
+          }, index * 500);
+        });
+      }
+
+      // Generate preview on load
+      window.onload = () => {
+        const preview = document.getElementById("preview");
+        [16, 48, 128].forEach((size) => {
+          const canvas = document.createElement("canvas");
+          drawIcon(canvas, size);
+          preview.appendChild(canvas);
+        });
+      };
+    </script>
+  </body>
+</html>
